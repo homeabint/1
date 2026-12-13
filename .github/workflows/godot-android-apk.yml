@@ -13,17 +13,23 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.5
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Unpack project
-        run: unzip -o StormMOBA_Godot_Mobile_Kit.zip -d .
+        run: |
+          unzip -o StormMOBA_Godot_Mobile_Kit.zip -d .
 
       - name: Import project
-        run: godot --headless --editor --path godot --quit
+        run: |
+          export HOME=/root
+          godot --headless --editor --path godot --quit
 
       - name: Build APK
         run: |
+          export HOME=/root
           mkdir -p godot/build
           godot --headless --path godot --export-debug "Android" godot/build/StormMOBA.apk
 
