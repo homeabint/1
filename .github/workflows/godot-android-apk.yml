@@ -23,10 +23,10 @@ jobs:
         run: |
           unzip -o StormMOBA_Godot_Mobile_Kit.zip -d .
 
-      - name: Install font support
+      - name: Install system tools
         run: |
           apt-get update
-          apt-get install -y libfontconfig1
+          apt-get install -y libfontconfig1 curl unzip
 
       - name: Install Android build tools
         run: |
@@ -48,6 +48,40 @@ jobs:
           test -f /usr/lib/android-sdk/platforms/android-35/android.jar
           test -f /usr/lib/android-sdk/build-tools/33.0.2/aapt
           test -f /usr/lib/android-sdk/build-tools/35.0.0/aapt
+
+      - name: Install Godot 4.5 export templates
+        run: |
+          export HOME=/root
+
+          mkdir -p /tmp/godot-templates
+
+          curl -L \
+            "https://github.com/godotengine/godot/releases/download/4.5-stable/Godot_v4.5-stable_export_templates.tpz" \
+            -o /tmp/godot-templates/export_templates.tpz
+
+          unzip -o \
+            /tmp/godot-templates/export_templates.tpz \
+            -d /tmp/godot-templates
+
+          TEMPLATE_DIR="/tmp/godot-templates/templates"
+
+          test -f "$TEMPLATE_DIR/version.txt"
+          test -f "$TEMPLATE_DIR/android_debug.apk"
+          test -f "$TEMPLATE_DIR/android_release.apk"
+
+          TEMPLATE_VERSION=$(cat "$TEMPLATE_DIR/version.txt")
+
+          echo "Godot template version: $TEMPLATE_VERSION"
+
+          INSTALL_DIR="/root/.local/share/godot/export_templates/$TEMPLATE_VERSION"
+
+          mkdir -p "$INSTALL_DIR"
+          cp -a "$TEMPLATE_DIR/." "$INSTALL_DIR/"
+
+          test -s "$INSTALL_DIR/android_debug.apk"
+          test -s "$INSTALL_DIR/android_release.apk"
+
+          echo "Android export templates installed successfully."
 
       - name: Configure Android export
         run: |
@@ -78,10 +112,26 @@ jobs:
       - name: Check Android export preset
         run: |
           echo "Checking Android export preset..."
+
           test -f godot/export_presets.cfg
           grep -n 'name="Android"' godot/export_presets.cfg
           grep -n 'platform="Android"' godot/export_presets.cfg
           grep -n 'architectures/arm64-v8a=true' godot/export_presets.cfg
+
+      - name: Check Android export templates
+        run: |
+          export HOME=/root
+
+          TEMPLATE_DIR=$(find /root/.local/share/godot/export_templates \
+            -maxdepth 1 -type d -name "4.5*" | head -n 1)
+
+          echo "Template directory: $TEMPLATE_DIR"
+
+          test -n "$TEMPLATE_DIR"
+          ls -lah "$TEMPLATE_DIR"
+
+          test -s "$TEMPLATE_DIR/android_debug.apk"
+          test -s "$TEMPLATE_DIR/android_release.apk"
 
       - name: Build APK
         run: |
