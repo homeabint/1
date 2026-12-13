@@ -32,8 +32,22 @@ jobs:
         run: |
           export ANDROID_HOME=/usr/lib/android-sdk
           export ANDROID_SDK_ROOT=/usr/lib/android-sdk
+
           yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-33" \
+            "build-tools;33.0.2" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Verify Android SDK
+        run: |
+          test -f /usr/lib/android-sdk/platforms/android-33/android.jar
+          test -f /usr/lib/android-sdk/platforms/android-35/android.jar
+          test -f /usr/lib/android-sdk/build-tools/33.0.2/aapt
+          test -f /usr/lib/android-sdk/build-tools/35.0.0/aapt
 
       - name: Configure Android export
         run: |
@@ -55,20 +69,34 @@ jobs:
           EOF
 
           test -f /root/debug.keystore
-          test -f /usr/lib/android-sdk/platforms/android-33/android.jar
 
       - name: Import project
         run: |
           export HOME=/root
           godot --headless --editor --path godot --quit
 
+      - name: Check Android export preset
+        run: |
+          echo "Checking Android export preset..."
+          test -f godot/export_presets.cfg
+          grep -n 'name="Android"' godot/export_presets.cfg
+          grep -n 'platform="Android"' godot/export_presets.cfg
+          grep -n 'architectures/arm64-v8a=true' godot/export_presets.cfg
+
       - name: Build APK
         run: |
           export HOME=/root
           export ANDROID_HOME=/usr/lib/android-sdk
           export ANDROID_SDK_ROOT=/usr/lib/android-sdk
+
           mkdir -p godot/build
-          godot --verbose --headless --path godot --export-debug "Android" godot/build/StormMOBA.apk
+
+          godot --verbose --headless \
+            --path godot \
+            --export-debug "Android" \
+            godot/build/StormMOBA.apk
+
+          test -s godot/build/StormMOBA.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
