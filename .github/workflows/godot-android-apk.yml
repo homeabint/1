@@ -11,12 +11,13 @@ on:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+
     container:
       image: barichello/godot-ci:4.5
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Unpack project
         run: |
@@ -59,7 +60,7 @@ jobs:
           export HOME=/root
           export ANDROID_HOME=/usr/lib/android-sdk
           mkdir -p godot/build
-          godot --headless --path godot --export-debug "Android" godot/build/StormMOBA.apk
+          godot --verbose --headless --path godot --export-debug "Android" godot/build/StormMOBA.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
