@@ -52,6 +52,8 @@ jobs:
           test -f /usr/lib/android-sdk/platforms/android-35/android.jar
           test -f /usr/lib/android-sdk/build-tools/33.0.2/aapt
           test -f /usr/lib/android-sdk/build-tools/35.0.0/aapt
+          test -f /usr/lib/android-sdk/build-tools/35.0.0/apksigner
+          test -f /usr/lib/android-sdk/platform-tools/adb
 
       - name: Install Godot 4.5 export templates
         run: |
@@ -107,6 +109,7 @@ jobs:
           EOF
 
           test -f /root/debug.keystore
+          test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
 
       - name: Import project
         run: |
@@ -132,8 +135,6 @@ jobs:
           echo "Template directory: $TEMPLATE_DIR"
 
           test -n "$TEMPLATE_DIR"
-          ls -lah "$TEMPLATE_DIR"
-
           test -s "$TEMPLATE_DIR/android_debug.apk"
           test -s "$TEMPLATE_DIR/android_release.apk"
 
@@ -148,9 +149,12 @@ jobs:
           godot --verbose --headless \
             --path godot \
             --export-debug "Android" \
-            godot/build/StormMOBA.apk
+            build/StormMOBA.apk
 
           test -s godot/build/StormMOBA.apk
+
+          echo "APK build successful!"
+          ls -lh godot/build/StormMOBA.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
