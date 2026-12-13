@@ -1,4 +1,3 @@
-
 name: Build Godot Android APK
 
 on:
@@ -25,33 +24,8 @@ jobs:
 
       - name: Enable Android texture compression
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          p = Path("godot/project.godot")
-          s = p.read_text()
-          key = "textures/vram_compression/import_etc2_astc"
-
-          if re.search(r"(?m)^" + re.escape(key) + r"\s*=", s):
-              s = re.sub(
-                  r"(?m)^" + re.escape(key) + r"\s*=.*$",
-                  key + "=true",
-                  s
-              )
-          elif re.search(r"(?m)^\[rendering\]\s*$", s):
-              s = re.sub(
-                  r"(?m)^(\[rendering\]\s*)$",
-                  r"\1\n" + key + "=true",
-                  s,
-                  count=1
-              )
-          else:
-              s += "\n[rendering]\n" + key + "=true\n"
-
-          p.write_text(s)
-          print("Android ETC2/ASTC compression enabled")
-          PY
+          sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' godot/project.godot
+          grep -n 'import_etc2_astc' godot/project.godot
 
       - name: Install system tools
         run: |
