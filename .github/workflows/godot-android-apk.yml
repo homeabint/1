@@ -28,6 +28,13 @@ jobs:
           apt-get update
           apt-get install -y libfontconfig1
 
+      - name: Install Android build tools
+        run: |
+          export ANDROID_HOME=/usr/lib/android-sdk
+          export ANDROID_SDK_ROOT=/usr/lib/android-sdk
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Configure Android export
         run: |
           export HOME=/root
@@ -59,6 +66,7 @@ jobs:
         run: |
           export HOME=/root
           export ANDROID_HOME=/usr/lib/android-sdk
+          export ANDROID_SDK_ROOT=/usr/lib/android-sdk
           mkdir -p godot/build
           godot --verbose --headless --path godot --export-debug "Android" godot/build/StormMOBA.apk
 
